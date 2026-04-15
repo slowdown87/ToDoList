@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>ToDoList</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="todo-container">
+        <div class="header">
+            <h1>ToDoList</h1>
+            <div class="header-actions">
+                <button id="shortcuts-btn" class="header-btn" title="快捷键帮助">⌨️</button>
+                <button id="theme-toggle" title="切换主题">🌙</button>
+            </div>
+        </div>
+        <div class="data-actions">
+            <button id="export-btn" class="data-btn">📤 导出数据</button>
+            <button id="import-btn" class="data-btn">📥 导入数据</button>
+            <input type="file" id="import-file" accept=".json" style="display: none;">
+        </div>
+        <div class="category-bar">
+            <button class="category-btn active" data-category="all">全部</button>
+            <button class="category-btn" id="archived-btn" data-category="archived">📦 归档</button>
+        </div>
+        <div class="todo-input">
+            <input type="text" id="todo-input" placeholder="输入新任务...">
+            <select id="category-select" title="选择分类">
+                <option value="">无分类</option>
+            </select>
+            <select id="priority-select" title="选择优先级">
+                <option value="low">低优先级</option>
+                <option value="medium" selected>中优先级</option>
+                <option value="high">高优先级</option>
+            </select>
+            <input type="datetime-local" id="reminder-time" title="设置提醒时间">
+            <select id="recurrence-select" title="选择重复">
+                <option value="">不重复</option>
+                <option value="daily">每天</option>
+                <option value="weekly">每周</option>
+                <option value="monthly">每月</option>
+                <option value="yearly">每年</option>
+            </select>
+            <button id="add-btn">添加</button>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="search-input" placeholder="搜索任务...">
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-value" id="stat-total">0</span>
+                <span class="stat-label">总任务</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="stat-completed">0</span>
+                <span class="stat-label">已完成</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="stat-pending">0</span>
+                <span class="stat-label">进行中</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="stat-streak">0</span>
+                <span class="stat-label">连续打卡</span>
+            </div>
+        </div>
+        <div class="filter-sort-bar">
+            <div class="filter-group">
+                <span>筛选:</span>
+                <select id="filter-select">
+                    <option value="all">全部</option>
+                    <option value="active">进行中</option>
+                    <option value="completed">已完成</option>
+                </select>
+            </div>
+            <div class="sort-group">
+                <span>排序:</span>
+                <select id="sort-select">
+                    <option value="createdAt">按添加时间</option>
+                    <option value="priority">按优先级</option>
+                    <option value="category">按分类</option>
+                </select>
+            </div>
+        </div>
+        <ul id="todo-list"></ul>
+    </div>
+    
+    <div id="category-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>管理分类</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="add-category-row">
+                    <input type="text" id="new-category" placeholder="输入新分类名称...">
+                    <button id="add-category-btn">添加分类</button>
+                </div>
+                <ul id="category-list"></ul>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑任务</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <label for="edit-text">任务内容:</label>
+                <input type="text" id="edit-text">
+                
+                <label for="edit-description">备注:</label>
+                <textarea id="edit-description" rows="3" placeholder="添加备注..."></textarea>
+                
+                <label for="edit-category">分类:</label>
+                <select id="edit-category">
+                    <option value="">无分类</option>
+                </select>
+                
+                <label for="edit-priority">优先级:</label>
+                <select id="edit-priority">
+                    <option value="low">低优先级</option>
+                    <option value="medium">中优先级</option>
+                    <option value="high">高优先级</option>
+                </select>
+                
+                <label>颜色标签:</label>
+                <div class="color-picker">
+                    <button type="button" class="color-option" data-color="" style="background-color: #ddd;" title="无颜色"></button>
+                    <button type="button" class="color-option" data-color="#f44336" style="background-color: #f44336;" title="红色"></button>
+                    <button type="button" class="color-option" data-color="#FF9800" style="background-color: #FF9800;" title="橙色"></button>
+                    <button type="button" class="color-option" data-color="#FFEB3B" style="background-color: #FFEB3B;" title="黄色"></button>
+                    <button type="button" class="color-option" data-color="#4CAF50" style="background-color: #4CAF50;" title="绿色"></button>
+                    <button type="button" class="color-option" data-color="#2196F3" style="background-color: #2196F3;" title="蓝色"></button>
+                    <button type="button" class="color-option" data-color="#9C27B0" style="background-color: #9C27B0;" title="紫色"></button>
+                    <button type="button" class="color-option" data-color="#E91E63" style="background-color: #E91E63;" title="粉色"></button>
+                </div>
+                <input type="hidden" id="edit-color" value="">
+                
+                <label for="edit-reminder">提醒时间:</label>
+                <input type="datetime-local" id="edit-reminder">
+                
+                <label for="edit-recurrence">重复:</label>
+                <select id="edit-recurrence">
+                    <option value="">不重复</option>
+                    <option value="daily">每天</option>
+                    <option value="weekly">每周</option>
+                    <option value="monthly">每月</option>
+                    <option value="yearly">每年</option>
+                </select>
+                
+                <div class="subtasks-section">
+                    <div class="subtasks-header">
+                        <label>子任务:</label>
+                        <div class="add-subtask-row">
+                            <input type="text" id="new-subtask" placeholder="添加子任务...">
+                            <button id="add-subtask-btn">+</button>
+                        </div>
+                    </div>
+                    <ul id="subtask-list"></ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn">取消</button>
+                <button class="save-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shortcuts-modal" class="modal">
+        <div class="modal-content shortcuts-content">
+            <div class="modal-header">
+                <h2>⌨️ 快捷键</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <div class="shortcuts-body">
+                <div class="shortcut-section">
+                    <h3>通用</h3>
+                    <div class="shortcut-item"><kbd>N</kbd> <span>新建任务</span></div>
+                    <div class="shortcut-item"><kbd>Enter</kbd> <span>添加任务</span></div>
+                    <div class="shortcut-item"><kbd>Esc</kbd> <span>关闭弹窗/取消</span></div>
+                    <div class="shortcut-item"><kbd>?</kbd> <span>显示帮助</span></div>
+                </div>
+                <div class="shortcut-section">
+                    <h3>任务操作</h3>
+                    <div class="shortcut-item"><kbd>↑</kbd><kbd>↓</kbd> <span>选择任务</span></div>
+                    <div class="shortcut-item"><kbd>E</kbd> <span>编辑选中任务</span></div>
+                    <div class="shortcut-item"><kbd>D</kbd> <span>删除选中任务</span></div>
+                    <div class="shortcut-item"><kbd>A</kbd> <span>归档选中任务</span></div>
+                    <div class="shortcut-item"><kbd>Space</kbd> <span>切换完成状态</span></div>
+                </div>
+                <div class="shortcut-section">
+                    <h3>界面</h3>
+                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>F</kbd> <span>聚焦搜索</span></div>
+                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>D</kbd> <span>切换主题</span></div>
+                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Z</kbd> <span>撤销</span></div>
+                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> <span>重做</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
