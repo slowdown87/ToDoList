@@ -14,6 +14,10 @@
         <div class="header">
             <h1>ToDoList</h1>
             <div class="header-actions">
+                <div class="view-switcher">
+                    <button id="list-view-btn" class="view-btn active" title="列表视图">📋</button>
+                    <button id="calendar-view-btn" class="view-btn" title="日历视图">📅</button>
+                </div>
                 <button id="shortcuts-btn" class="header-btn" title="快捷键帮助">⌨️</button>
                 <button id="theme-toggle" title="切换主题">🌙</button>
             </div>
@@ -49,6 +53,12 @@
         </div>
         <div class="search-bar">
             <input type="text" id="search-input" placeholder="搜索任务...">
+        </div>
+        <div id="batch-action-bar" class="batch-action-bar hidden">
+            <span class="batch-info">已选择 <span id="selected-count">0</span> 项</span>
+            <button id="batch-archive-btn" class="batch-btn">📦 批量归档</button>
+            <button id="batch-delete-btn" class="batch-btn">🗑️ 批量删除</button>
+            <button id="batch-cancel-btn" class="batch-btn">❌ 取消</button>
         </div>
         <div class="stats-bar">
             <div class="stat-item">
@@ -87,6 +97,23 @@
             </div>
         </div>
         <ul id="todo-list"></ul>
+        <div id="calendar-view" class="calendar-view hidden">
+            <div class="calendar-header">
+                <button id="prev-month-btn" class="calendar-nav-btn">◀</button>
+                <h3 id="calendar-title">2026年4月</h3>
+                <button id="next-month-btn" class="calendar-nav-btn">▶</button>
+            </div>
+            <div class="calendar-grid">
+                <div class="calendar-weekday">日</div>
+                <div class="calendar-weekday">一</div>
+                <div class="calendar-weekday">二</div>
+                <div class="calendar-weekday">三</div>
+                <div class="calendar-weekday">四</div>
+                <div class="calendar-weekday">五</div>
+                <div class="calendar-weekday">六</div>
+            </div>
+            <div id="calendar-days" class="calendar-days"></div>
+        </div>
     </div>
     
     <div id="category-modal" class="modal">
@@ -168,6 +195,18 @@
                     </div>
                     <ul id="subtask-list"></ul>
                 </div>
+                
+                <div class="linked-tasks-section">
+                    <div class="linked-tasks-header">
+                        <label>关联任务:</label>
+                        <div class="add-linked-task-row">
+                            <input type="text" id="linked-task-search" placeholder="搜索并添加关联任务...">
+                            <button id="add-linked-task-btn">+</button>
+                        </div>
+                    </div>
+                    <div id="linked-tasks-dropdown" class="linked-tasks-dropdown hidden"></div>
+                    <ul id="linked-tasks-list"></ul>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="cancel-btn">取消</button>
@@ -193,17 +232,18 @@
                 <div class="shortcut-section">
                     <h3>任务操作</h3>
                     <div class="shortcut-item"><kbd>↑</kbd><kbd>↓</kbd> <span>选择任务</span></div>
+                    <div class="shortcut-item"><kbd id="mod-key-a">Ctrl</kbd>+<kbd>A</kbd> <span>全选可见任务</span></div>
                     <div class="shortcut-item"><kbd>E</kbd> <span>编辑选中任务</span></div>
                     <div class="shortcut-item"><kbd>D</kbd> <span>删除选中任务</span></div>
                     <div class="shortcut-item"><kbd>A</kbd> <span>归档选中任务</span></div>
                     <div class="shortcut-item"><kbd>Space</kbd> <span>切换完成状态</span></div>
                 </div>
                 <div class="shortcut-section">
-                    <h3>界面</h3>
-                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>F</kbd> <span>聚焦搜索</span></div>
-                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>D</kbd> <span>切换主题</span></div>
-                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Z</kbd> <span>撤销</span></div>
-                    <div class="shortcut-item"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> <span>重做</span></div>
+                    <h3 id="shortcut-modifier-title">界面</h3>
+                    <div class="shortcut-item"><kbd id="mod-key-1">Ctrl</kbd>+<kbd>F</kbd> <span>聚焦搜索</span></div>
+                    <div class="shortcut-item"><kbd id="mod-key-2">Ctrl</kbd>+<kbd>D</kbd> <span>切换主题</span></div>
+                    <div class="shortcut-item"><kbd id="mod-key-3">Ctrl</kbd>+<kbd>Z</kbd> <span>撤销</span></div>
+                    <div class="shortcut-item"><kbd id="mod-key-4">Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> <span>重做</span></div>
                 </div>
             </div>
         </div>

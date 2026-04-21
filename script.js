@@ -2,6 +2,224 @@ function generateId() {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
 
+function parseNaturalDateTime(input) {
+    if (!input) return null;
+    
+    const text = input.trim().toLowerCase();
+    const now = new Date();
+    let year = now.getFullYear();
+    let month = now.getMonth();
+    let day = now.getDate();
+    let hour = 9;
+    let minute = 0;
+    
+    const today = new Date(year, month, day);
+    const tomorrow = new Date(year, month, day + 1);
+    const yesterday = new Date(year, month, day - 1);
+    
+    if (text.includes('今天') || text === '今天') {
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        } else {
+            hour = now.getHours() + 1;
+            if (hour < 9) hour = 9;
+            if (hour > 23) hour = 23;
+        }
+    } else if (text.includes('明天') || text === '明天') {
+        const tmrw = new Date(year, month, day + 1);
+        year = tmrw.getFullYear();
+        month = tmrw.getMonth();
+        day = tmrw.getDate();
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        } else {
+            hour = 9;
+        }
+    } else if (text.includes('后天') || text === '后天') {
+        const dayAfter = new Date(year, month, day + 2);
+        year = dayAfter.getFullYear();
+        month = dayAfter.getMonth();
+        day = dayAfter.getDate();
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        } else {
+            hour = 9;
+        }
+    } else if (text.includes('大后天') || text === '大后天') {
+        const dayAfter = new Date(year, month, day + 3);
+        year = dayAfter.getFullYear();
+        month = dayAfter.getMonth();
+        day = dayAfter.getDate();
+        hour = 9;
+    } else if (text.includes('昨天') || text === '昨天') {
+        const yest = new Date(year, month, day - 1);
+        year = yest.getFullYear();
+        month = yest.getMonth();
+        day = yest.getDate();
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        }
+    } else if (text.includes('下周') || text === '下周') {
+        const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        for (let i = 0; i < weekDays.length; i++) {
+            if (text.includes(weekDays[i])) {
+                const nextWeek = new Date(year, month, day + 7);
+                const targetDayOfWeek = i;
+                const daysUntilTarget = (targetDayOfWeek - nextWeek.getDay() + 7) % 7;
+                const targetDate = new Date(nextWeek);
+                targetDate.setDate(nextWeek.getDate() + daysUntilTarget);
+                year = targetDate.getFullYear();
+                month = targetDate.getMonth();
+                day = targetDate.getDate();
+                const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+                if (timeMatch) {
+                    hour = parseInt(timeMatch[1]);
+                    if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+                } else {
+                    hour = 9;
+                }
+                break;
+            }
+        }
+    } else if (text.includes('这周') || text === '这周') {
+        const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        for (let i = 0; i < weekDays.length; i++) {
+            if (text.includes(weekDays[i])) {
+                const targetDayOfWeek = i;
+                const daysUntilTarget = (targetDayOfWeek - today.getDay() + 7) % 7;
+                const targetDate = new Date(today);
+                targetDate.setDate(today.getDate() + daysUntilTarget);
+                if (targetDate < today) {
+                    targetDate.setDate(targetDate.getDate() + 7);
+                }
+                year = targetDate.getFullYear();
+                month = targetDate.getMonth();
+                day = targetDate.getDate();
+                const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+                if (timeMatch) {
+                    hour = parseInt(timeMatch[1]);
+                    if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+                } else {
+                    hour = 9;
+                }
+                break;
+            }
+        }
+    } else if (text.includes('本月') || text.includes('这个月')) {
+        const monthMatch = text.match(/(\d{1,2})/);
+        if (monthMatch) {
+            day = parseInt(monthMatch[1]);
+            if (day < 1) day = 1;
+            if (day > 31) day = 31;
+        }
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        } else {
+            hour = 9;
+        }
+    } else if (text.includes('下个月') || text.includes('下月')) {
+        const nextMonth = new Date(year, month + 1, 1);
+        year = nextMonth.getFullYear();
+        month = nextMonth.getMonth();
+        const monthMatch = text.match(/(\d{1,2})/);
+        if (monthMatch) {
+            day = parseInt(monthMatch[1]);
+            if (day < 1) day = 1;
+            if (day > 31) day = 31;
+        } else {
+            day = 1;
+        }
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        } else {
+            hour = 9;
+        }
+    } else if (text.match(/\d+[天日]后/)) {
+        const dayMatch = text.match(/(\d+)[天日]后/);
+        if (dayMatch) {
+            const daysLater = parseInt(dayMatch[1]);
+            const targetDate = new Date(year, month, day + daysLater);
+            year = targetDate.getFullYear();
+            month = targetDate.getMonth();
+            day = targetDate.getDate();
+            const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+            if (timeMatch) {
+                hour = parseInt(timeMatch[1]);
+                if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+            } else {
+                hour = 9;
+            }
+        }
+    } else {
+        const dateTimeMatch = text.match(/(\d{1,4})[/\-年月](\d{1,2})[/\-日]?(\d{0,2})?[点时:：]?(\d{0,2})?/);
+        if (dateTimeMatch) {
+            if (dateTimeMatch[1].length === 4) {
+                year = parseInt(dateTimeMatch[1]);
+            } else {
+                const parsedYear = parseInt(dateTimeMatch[1]);
+                if (parsedYear < 100) {
+                    year = 2000 + parsedYear;
+                } else {
+                    year = parsedYear;
+                }
+            }
+            month = parseInt(dateTimeMatch[2]) - 1;
+            if (dateTimeMatch[3]) day = parseInt(dateTimeMatch[3]);
+            if (dateTimeMatch[4]) hour = parseInt(dateTimeMatch[4]);
+            if (dateTimeMatch[5]) minute = parseInt(dateTimeMatch[5]);
+        }
+    }
+    
+    if (text.includes('上午') || text.includes('早上') || text.includes('早晨')) {
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        } else {
+            hour = 9;
+        }
+    } else if (text.includes('下午') || text.includes('傍晚') || text.includes('晚上')) {
+        const timeMatch = text.match(/(\d{1,2})[点时:：](\d{0,2})/);
+        if (timeMatch) {
+            hour = parseInt(timeMatch[1]);
+            if (hour < 12) hour += 12;
+            if (timeMatch[2]) minute = parseInt(timeMatch[2]);
+        } else {
+            hour = 14;
+        }
+    } else if (text.includes('中午')) {
+        hour = 12;
+        minute = 0;
+    }
+    
+    if (hour > 23) hour = 23;
+    if (minute > 59) minute = 59;
+    
+    return new Date(year, month, day, hour, minute);
+}
+
+function formatDateForInput(date) {
+    if (!date) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
 let todos = JSON.parse(localStorage.getItem('todos')) || [];
 let categories = JSON.parse(localStorage.getItem('categories')) || ['工作', '生活', '学习'];
 let currentFilter = 'all';
@@ -34,6 +252,26 @@ const statCompleted = document.getElementById('stat-completed');
 const statPending = document.getElementById('stat-pending');
 const statStreak = document.getElementById('stat-streak');
 
+const batchActionBar = document.getElementById('batch-action-bar');
+const selectedCountEl = document.getElementById('selected-count');
+const batchArchiveBtn = document.getElementById('batch-archive-btn');
+const batchDeleteBtn = document.getElementById('batch-delete-btn');
+const batchCancelBtn = document.getElementById('batch-cancel-btn');
+
+let selectedTasks = new Set();
+
+const listViewBtn = document.getElementById('list-view-btn');
+const calendarViewBtn = document.getElementById('calendar-view-btn');
+const todoListEl = document.getElementById('todo-list');
+const calendarViewEl = document.getElementById('calendar-view');
+const calendarTitle = document.getElementById('calendar-title');
+const calendarDaysEl = document.getElementById('calendar-days');
+const prevMonthBtn = document.getElementById('prev-month-btn');
+const nextMonthBtn = document.getElementById('next-month-btn');
+
+let currentView = 'list';
+let currentCalendarDate = new Date();
+
 const editModal = document.getElementById('edit-modal');
 const editText = document.getElementById('edit-text');
 const editDescription = document.getElementById('edit-description');
@@ -51,6 +289,11 @@ const newSubtaskInput = document.getElementById('new-subtask');
 const addSubtaskBtn = document.getElementById('add-subtask-btn');
 const subtaskListEl = document.getElementById('subtask-list');
 
+const linkedTaskSearch = document.getElementById('linked-task-search');
+const addLinkedTaskBtn = document.getElementById('add-linked-task-btn');
+const linkedTasksDropdown = document.getElementById('linked-tasks-dropdown');
+const linkedTasksListEl = document.getElementById('linked-tasks-list');
+
 const categoryModal = document.getElementById('category-modal');
 const newCategoryInput = document.getElementById('new-category');
 const addCategoryBtn = document.getElementById('add-category-btn');
@@ -60,6 +303,7 @@ const cancelCategoryBtn = categoryModal.querySelector('.cancel-btn');
 
 let currentEditIndex = -1;
 let currentTaskSubtasks = [];
+let currentLinkedTasks = [];
 let reminderIntervals = {};
 let selectedTaskIndex = -1;
 let isAnyModalOpen = false;
@@ -85,6 +329,7 @@ function undo() {
     todos = undoStack.pop();
     localStorage.setItem('todos', JSON.stringify(todos));
     renderTodos();
+    renderStats();
     showToast('已撤销');
 }
 
@@ -97,6 +342,7 @@ function redo() {
     todos = redoStack.pop();
     localStorage.setItem('todos', JSON.stringify(todos));
     renderTodos();
+    renderStats();
     showToast('已重做');
 }
 
@@ -309,6 +555,10 @@ function openEditModal(index) {
     currentTaskSubtasks = JSON.parse(JSON.stringify(todo.subtasks || []));
     renderSubtaskList();
     
+    currentLinkedTasks = JSON.parse(JSON.stringify(todo.linkedTasks || []));
+    renderLinkedTasksList();
+    linkedTaskSearch.value = '';
+    
     editModal.classList.add('show');
 }
 
@@ -338,6 +588,7 @@ function saveEdit() {
         }
         
         todo.subtasks = currentTaskSubtasks;
+        todo.linkedTasks = currentLinkedTasks;
         todo.updatedAt = new Date().toISOString();
         
         if (!todo.text) {
@@ -365,6 +616,84 @@ function renderSubtaskList() {
         subtaskListEl.appendChild(li);
     });
 }
+
+function renderLinkedTasksList() {
+    linkedTasksListEl.innerHTML = '';
+    linkedTasksDropdown.classList.add('hidden');
+    
+    currentLinkedTasks.forEach((linkedId, index) => {
+        const linkedTodo = todos.find(t => t.id === linkedId);
+        if (!linkedTodo) return;
+        
+        const li = document.createElement('li');
+        li.className = `linked-task-item ${linkedTodo.completed ? 'completed' : ''}`;
+        li.innerHTML = `
+            <span class="linked-task-text">${linkedTodo.text}</span>
+            <span class="linked-task-status">${linkedTodo.completed ? '✅' : '⏳'}</span>
+            <button class="delete-linked-task-btn" onclick="deleteLinkedTask(${index})">&times;</button>
+        `;
+        linkedTasksListEl.appendChild(li);
+    });
+}
+
+function searchLinkedTasks(query) {
+    if (!query) {
+        linkedTasksDropdown.classList.add('hidden');
+        return;
+    }
+    
+    const searchResults = todos.filter(t => 
+        t.id !== todos[currentEditIndex]?.id &&
+        !currentLinkedTasks.includes(t.id) &&
+        t.text.toLowerCase().includes(query.toLowerCase())
+    ).slice(0, 5);
+    
+    if (searchResults.length === 0) {
+        linkedTasksDropdown.classList.add('hidden');
+        return;
+    }
+    
+    linkedTasksDropdown.innerHTML = '';
+    searchResults.forEach(todo => {
+        const div = document.createElement('div');
+        div.className = `linked-task-dropdown-item ${todo.completed ? 'completed' : ''}`;
+        div.textContent = todo.text;
+        div.onclick = () => addLinkedTask(todo.id);
+        linkedTasksDropdown.appendChild(div);
+    });
+    
+    linkedTasksDropdown.classList.remove('hidden');
+}
+
+function addLinkedTask(todoId) {
+    if (!currentLinkedTasks.includes(todoId)) {
+        currentLinkedTasks.push(todoId);
+        renderLinkedTasksList();
+        linkedTaskSearch.value = '';
+        linkedTasksDropdown.classList.add('hidden');
+    }
+}
+
+function deleteLinkedTask(index) {
+    currentLinkedTasks.splice(index, 1);
+    renderLinkedTasksList();
+}
+
+linkedTaskSearch.addEventListener('input', (e) => {
+    searchLinkedTasks(e.target.value);
+});
+
+linkedTaskSearch.addEventListener('focus', (e) => {
+    if (e.target.value) {
+        searchLinkedTasks(e.target.value);
+    }
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.linked-tasks-section')) {
+        linkedTasksDropdown.classList.add('hidden');
+    }
+});
 
 function addSubtask() {
     const text = newSubtaskInput.value.trim();
@@ -558,6 +887,193 @@ function calculateStreak() {
     return streak;
 }
 
+function switchView(view) {
+    currentView = view;
+    
+    if (view === 'list') {
+        listViewBtn.classList.add('active');
+        calendarViewBtn.classList.remove('active');
+        todoListEl.classList.remove('hidden');
+        calendarViewEl.classList.add('hidden');
+    } else {
+        listViewBtn.classList.remove('active');
+        calendarViewBtn.classList.add('active');
+        todoListEl.classList.add('hidden');
+        calendarViewEl.classList.remove('hidden');
+        renderCalendar();
+    }
+}
+
+function renderCalendar() {
+    const year = currentCalendarDate.getFullYear();
+    const month = currentCalendarDate.getMonth();
+    
+    calendarTitle.textContent = `${year}年${month + 1}月`;
+    
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startDay = firstDay.getDay();
+    const daysInMonth = lastDay.getDate();
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    calendarDaysEl.innerHTML = '';
+    
+    for (let i = 0; i < startDay; i++) {
+        const prevDay = new Date(year, month, -startDay + i + 1);
+        const dayEl = createDayElement(prevDay, true, today);
+        calendarDaysEl.appendChild(dayEl);
+    }
+    
+    for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(year, month, day);
+        const dayEl = createDayElement(date, false, today);
+        calendarDaysEl.appendChild(dayEl);
+    }
+    
+    const totalCells = startDay + daysInMonth;
+    const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let i = 1; i <= remainingCells; i++) {
+        const nextDay = new Date(year, month + 1, i);
+        const dayEl = createDayElement(nextDay, true, today);
+        calendarDaysEl.appendChild(dayEl);
+    }
+}
+
+function createDayElement(date, isOtherMonth, today) {
+    const dayEl = document.createElement('div');
+    dayEl.className = 'calendar-day';
+    
+    if (isOtherMonth) {
+        dayEl.classList.add('other-month');
+    }
+    
+    if (date.getTime() === today.getTime()) {
+        dayEl.classList.add('today');
+    }
+    
+    const dayHeader = document.createElement('div');
+    dayHeader.className = 'calendar-day-header';
+    dayHeader.textContent = date.getDate();
+    dayEl.appendChild(dayHeader);
+    
+    const dateStr = date.toISOString().split('T')[0];
+    const dayTodos = todos.filter(t => {
+        if (t.archived) return false;
+        if (!t.reminderTime) return false;
+        return t.reminderTime.startsWith(dateStr);
+    });
+    
+    dayTodos.forEach(todo => {
+        const taskEl = document.createElement('div');
+        taskEl.className = 'calendar-task';
+        if (todo.completed) {
+            taskEl.classList.add('completed');
+        }
+        if (todo.priority === 'high') {
+            taskEl.classList.add('high-priority');
+        } else if (todo.priority === 'medium') {
+            taskEl.classList.add('medium-priority');
+        }
+        taskEl.textContent = todo.text;
+        taskEl.onclick = () => {
+            const index = todos.findIndex(t => t.id === todo.id);
+            if (index !== -1) {
+                openEditModal(index);
+            }
+        };
+        dayEl.appendChild(taskEl);
+    });
+    
+    return dayEl;
+}
+
+function updateBatchActionBar() {
+    const count = selectedTasks.size;
+    selectedCountEl.textContent = count;
+    
+    if (count > 0) {
+        batchActionBar.classList.remove('hidden');
+    } else {
+        batchActionBar.classList.add('hidden');
+    }
+}
+
+function toggleTaskSelection(index) {
+    const todo = getFilteredTodos()[index];
+    if (!todo) return;
+    
+    const originalIndex = todos.findIndex(t => t.id === todo.id);
+    
+    if (selectedTasks.has(originalIndex)) {
+        selectedTasks.delete(originalIndex);
+    } else {
+        selectedTasks.add(originalIndex);
+    }
+    
+    renderTodos();
+    updateBatchActionBar();
+}
+
+function selectAllVisibleTasks() {
+    const filtered = getFilteredTodos();
+    filtered.forEach((todo, displayIndex) => {
+        const originalIndex = todos.findIndex(t => t.id === todo.id);
+        selectedTasks.add(originalIndex);
+    });
+    renderTodos();
+    updateBatchActionBar();
+}
+
+function clearSelection() {
+    selectedTasks.clear();
+    renderTodos();
+    updateBatchActionBar();
+}
+
+function batchArchive() {
+    if (selectedTasks.size === 0) return;
+    
+    saveToUndoStack();
+    
+    selectedTasks.forEach(index => {
+        todos[index].archived = true;
+        todos[index].updatedAt = new Date().toISOString();
+    });
+    
+    localStorage.setItem('todos', JSON.stringify(todos));
+    selectedTasks.clear();
+    updateBatchActionBar();
+    renderTodos();
+    renderStats();
+    showToast('已批量归档');
+}
+
+function batchDelete() {
+    if (selectedTasks.size === 0) return;
+    
+    if (confirm(`确定要删除选中的 ${selectedTasks.size} 个任务吗？`)) {
+        saveToUndoStack();
+        
+        const indicesToDelete = Array.from(selectedTasks).sort((a, b) => b - a);
+        indicesToDelete.forEach(index => {
+            todos.splice(index, 1);
+        });
+        
+        localStorage.setItem('todos', JSON.stringify(todos));
+        selectedTasks.clear();
+        updateBatchActionBar();
+        renderTodos();
+        renderStats();
+        showToast('已批量删除');
+    }
+}
+
+batchArchiveBtn.addEventListener('click', batchArchive);
+batchDeleteBtn.addEventListener('click', batchDelete);
+batchCancelBtn.addEventListener('click', clearSelection);
+
 function renderStats() {
     const activeTodos = todos.filter(t => !t.archived);
     const completedTodos = activeTodos.filter(t => t.completed);
@@ -573,11 +1089,47 @@ function renderTodos() {
     todoList.innerHTML = '';
     const filteredTodos = getFilteredTodos();
     
+    if (filteredTodos.length === 0) {
+        const emptyState = document.createElement('div');
+        emptyState.className = 'empty-state';
+        
+        if (currentFilter === 'archived') {
+            emptyState.innerHTML = `
+                <div class="empty-icon">📦</div>
+                <h3>暂无归档任务</h3>
+                <p>已完成的任务可以归档到这里</p>
+            `;
+        } else if (searchInput.value.trim()) {
+            emptyState.innerHTML = `
+                <div class="empty-icon">🔍</div>
+                <h3>没有找到任务</h3>
+                <p>尝试其他关键词或筛选条件</p>
+            `;
+        } else {
+            emptyState.innerHTML = `
+                <div class="empty-icon">✨</div>
+                <h3>开始你的任务之旅</h3>
+                <p>在上方输入框中添加新任务<br>按 <kbd>N</kbd> 快速添加</p>
+                <div class="empty-tips">
+                    <span>💡 提示：按</span>
+                    <kbd>?</kbd>
+                    <span>查看所有快捷键</span>
+                </div>
+            `;
+        }
+        
+        todoList.appendChild(emptyState);
+        return;
+    }
+    
     filteredTodos.forEach((todo, displayIndex) => {
         const originalIndex = todos.findIndex(t => t.id === todo.id);
         const li = document.createElement('li');
         const isSelected = selectedTaskIndex === displayIndex;
-        li.className = `todo-item ${todo.completed ? 'completed' : ''} ${isSelected ? 'selected' : ''}`;
+        const isBatchSelected = selectedTasks.has(originalIndex);
+        li.className = `todo-item ${todo.completed ? 'completed' : ''} ${isSelected ? 'selected' : ''} ${isBatchSelected ? 'batch-selected' : ''}`;
+        
+        const isBatchMode = selectedTasks.size > 0;
         
         let reminderHtml = '';
         if (todo.reminderTime) {
@@ -619,7 +1171,12 @@ function renderTodos() {
             archiveBtn = `<button class="archive-btn" onclick="archiveTodo(${originalIndex})">📦</button>`;
         }
         
+        const batchCheckbox = isBatchMode 
+            ? `<input type="checkbox" class="batch-checkbox" ${isBatchSelected ? 'checked' : ''} onclick="toggleTaskSelection(${displayIndex})">` 
+            : '';
+        
         li.innerHTML = `
+            ${batchCheckbox}
             ${toggleBtn}
             <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleComplete(${originalIndex})">
             ${colorIndicator}
@@ -633,6 +1190,10 @@ function renderTodos() {
             <button class="edit-btn" onclick="openEditModal(${originalIndex})">编辑</button>
             <button class="delete-btn" onclick="deleteTodo(${originalIndex})">删除</button>
         `;
+        
+        li.draggable = true;
+        li.dataset.index = originalIndex;
+        
         todoList.appendChild(li);
         
         if (subtasks.length > 0 && !collapsedTasks.has(todo.id)) {
@@ -654,6 +1215,81 @@ function renderTodos() {
     });
     
     localStorage.setItem('todos', JSON.stringify(todos));
+    renderStats();
+    initDragAndDrop();
+    
+    if (currentView === 'calendar') {
+        renderCalendar();
+    }
+}
+
+let draggedIndex = null;
+
+function initDragAndDrop() {
+    const items = todoList.querySelectorAll('.todo-item:not(.todo-subtasks li)');
+    
+    items.forEach(item => {
+        item.addEventListener('dragstart', handleDragStart);
+        item.addEventListener('dragend', handleDragEnd);
+        item.addEventListener('dragover', handleDragOver);
+        item.addEventListener('drop', handleDrop);
+        item.addEventListener('dragleave', handleDragLeave);
+    });
+}
+
+function handleDragStart(e) {
+    draggedIndex = parseInt(e.target.dataset.index);
+    e.target.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/html', e.target.innerHTML);
+}
+
+function handleDragEnd(e) {
+    e.target.classList.remove('dragging');
+    const items = todoList.querySelectorAll('.todo-item');
+    items.forEach(item => item.classList.remove('drag-over'));
+    draggedIndex = null;
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    
+    const item = e.target.closest('.todo-item');
+    if (item && !item.classList.contains('dragging')) {
+        item.classList.add('drag-over');
+    }
+}
+
+function handleDragLeave(e) {
+    const item = e.target.closest('.todo-item');
+    if (item) {
+        item.classList.remove('drag-over');
+    }
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    
+    const item = e.target.closest('.todo-item');
+    if (!item || !draggedIndex) return;
+    
+    const dropIndex = parseInt(item.dataset.index);
+    
+    if (draggedIndex !== dropIndex) {
+        saveToUndoStack();
+        
+        const draggedTodo = todos[draggedIndex];
+        todos.splice(draggedIndex, 1);
+        todos.splice(dropIndex, 0, draggedTodo);
+        
+        localStorage.setItem('todos', JSON.stringify(todos));
+        renderTodos();
+        
+        showToast('任务已重新排序');
+    }
+    
+    item.classList.remove('drag-over');
 }
 
 function toggleSubtaskComplete(todoIndex, subtaskId) {
@@ -663,6 +1299,7 @@ function toggleSubtaskComplete(todoIndex, subtaskId) {
         subtask.completed = !subtask.completed;
         todos[todoIndex].updatedAt = new Date().toISOString();
         renderTodos();
+        renderStats();
     }
 }
 
@@ -670,15 +1307,37 @@ function addTodo() {
     const text = todoInput.value.trim();
     const category = categorySelect.value;
     const priority = prioritySelect.value;
-    const reminder = reminderTime.value;
+    let reminder = reminderTime.value;
     const recurrence = recurrenceSelect.value;
     
     if (text) {
         saveToUndoStack();
         
+        const naturalDatePatterns = [
+            /(.+?)(今天|明天|后天|大后天|昨天|下周|这周|本月|下个月|上午|下午|中午|早上|晚上|后天|天前)(\s*\d{1,2}[点时:：]?\d{0,2})?/,
+            /(.+?)(本周?[一二三四五六日]|下周?[一二三四五六日]|本月?\d{1,2}日?)(\s*\d{1,2}[点时])?/,
+            /(.+?)(\d+[天日]后)(\s*\d{1,2}[点时])?/,
+            /(.+?)(\d{4}[/\-]\d{1,2}[/\-]\d{1,2})(\s*\d{1,2}[点时])?/
+        ];
+        
+        let finalText = text;
+        
+        for (const pattern of naturalDatePatterns) {
+            const match = text.match(pattern);
+            if (match) {
+                const datePart = match.slice(2).join('');
+                const parsedDate = parseNaturalDateTime(datePart);
+                if (parsedDate && parsedDate > new Date()) {
+                    reminder = formatDateForInput(parsedDate);
+                    finalText = match[1].trim() || text;
+                    break;
+                }
+            }
+        }
+        
         const newTodo = {
             id: generateId(),
-            text,
+            text: finalText,
             completed: false,
             category: category || null,
             priority: priority,
@@ -697,7 +1356,22 @@ function addTodo() {
         reminderTime.value = '';
         recurrenceSelect.value = '';
         renderTodos();
+        renderStats();
+        
+        if (finalText !== text) {
+            showToast(`已设置提醒时间：${formatDateForDisplay(reminder)}`);
+        }
     }
+}
+
+function formatDateForDisplay(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${month}月${day}日 ${hours}:${minutes}`;
 }
 
 function toggleComplete(index) {
@@ -705,12 +1379,14 @@ function toggleComplete(index) {
     todos[index].completed = !todos[index].completed;
     todos[index].updatedAt = new Date().toISOString();
     renderTodos();
+    renderStats();
 }
 
 function deleteTodo(index) {
     saveToUndoStack();
     todos.splice(index, 1);
     renderTodos();
+    renderStats();
 }
 
 function archiveTodo(originalIndex) {
@@ -719,6 +1395,7 @@ function archiveTodo(originalIndex) {
     todos[originalIndex].updatedAt = new Date().toISOString();
     localStorage.setItem('todos', JSON.stringify(todos));
     renderTodos();
+    renderStats();
 }
 
 function unarchiveTodo(originalIndex) {
@@ -727,6 +1404,7 @@ function unarchiveTodo(originalIndex) {
     todos[originalIndex].updatedAt = new Date().toISOString();
     localStorage.setItem('todos', JSON.stringify(todos));
     renderTodos();
+    renderStats();
 }
 
 addBtn.addEventListener('click', addTodo);
@@ -813,6 +1491,14 @@ if (savedTheme === 'dark') {
     themeToggle.textContent = '☀️';
 }
 
+const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+const modKey = isMac ? '⌘' : 'Ctrl';
+
+const modKeyElements = document.querySelectorAll('[id^="mod-key-"]');
+modKeyElements.forEach(el => {
+    el.textContent = modKey;
+});
+
 requestNotificationPermission();
 
 exportBtn.addEventListener('click', () => {
@@ -834,6 +1520,19 @@ exportBtn.addEventListener('click', () => {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+});
+
+listViewBtn.addEventListener('click', () => switchView('list'));
+calendarViewBtn.addEventListener('click', () => switchView('calendar'));
+
+prevMonthBtn.addEventListener('click', () => {
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+    renderCalendar();
+});
+
+nextMonthBtn.addEventListener('click', () => {
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+    renderCalendar();
 });
 
 importBtn.addEventListener('click', () => {
@@ -867,6 +1566,7 @@ importFile.addEventListener('change', (e) => {
                     renderCategoryBar();
                     renderCategorySelects();
                     renderTodos();
+                    renderStats();
                     
                     alert(`成功导入 ${todos.length} 个任务！`);
                 }
@@ -890,6 +1590,7 @@ checkRecurringTasks();
 renderCategoryBar();
 renderCategorySelects();
 renderTodos();
+renderStats();
 
 function closeAllModals() {
     editModal.classList.remove('show');
@@ -954,6 +1655,12 @@ document.addEventListener('keydown', (e) => {
     if (ctrlKey && e.shiftKey && e.key === 'Z') {
         e.preventDefault();
         redo();
+        return;
+    }
+    
+    if (ctrlKey && e.key === 'A' && !e.target.matches('input, textarea')) {
+        e.preventDefault();
+        selectAllVisibleTasks();
         return;
     }
     
